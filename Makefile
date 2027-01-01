@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 SWIFTC := xcrun swiftc -swift-version 5 -module-cache-path .build/modules
-CORE := Paper.swift Agent.swift Commands.swift Library.swift
+CORE := Paper.swift Agent.swift Commands.swift Library.swift Markdown.swift
 APP := PaperSide.app
 export MACOSX_DEPLOYMENT_TARGET := 14.0
 

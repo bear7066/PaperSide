@@ -132,7 +132,7 @@ struct Sidebar: View {
           }
           ForEach(library.turns) { turn in
             VStack(alignment: .leading, spacing: 10) {
-              Text(turn.question).padding(11).background(
+              MarkdownMessage(source: turn.question).equatable().padding(11).background(
                 accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 10)
               )
               .frame(maxWidth: .infinity, alignment: .trailing).textSelection(.enabled)
@@ -147,10 +147,9 @@ struct Sidebar: View {
                 } label: {
                   Image(systemName: copied == turn.id ? "checkmark" : "doc.on.doc")
                 }
-                .buttonStyle(.plain).help("Copy answer")
+                .buttonStyle(.plain).help("Copy original Markdown")
               }
-              Text(verbatim: turn.answer).textSelection(.enabled).lineSpacing(4).fixedSize(
-                horizontal: false, vertical: true)
+              MarkdownMessage(source: turn.answer).equatable()
             }.id(turn.id)
           }
           if library.busy {

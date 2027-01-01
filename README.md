@@ -59,6 +59,8 @@ For example, enter each command on its own, pressing Return after each one.
 
 Then ask *Which experiment isolates the contribution of the proposed method? Cite the PDF page.* Press **⌘Return**. Check the page references against the paper. When multiple PDFs are open, check the filename in PaperSide before sending. Switching Preview tabs alone does not change the active paper in PaperSide.
 
+Chat renders Markdown automatically for GPT, Claude and agy. Questions and answers can include headings, bold and italic text, links, nested lists, quotes, tables and code blocks. Scroll sideways inside wide tables or long code lines. Click the copy icon beside an answer to copy its original Markdown. Only HTTP and HTTPS links are clickable. Images show their alt text without downloading the image.
+
 | Command | What it does |
 | --- | --- |
 | `/agent` | Choose GPT, Claude or agy. Shortcuts include `/gpt`, `/claude` and `/agy`. |
@@ -91,7 +93,7 @@ make run     # Build and launch the app
 make clean   # Remove local build products
 ```
 
-The checks cover text extraction, page ranges, filtering downloads, prompt transport, timeouts, slash commands and model/effort arguments. The app was built on Apple silicon with Swift 6.3 in Swift 5 language mode. Older CLI versions may lack required flags.
+The checks cover text extraction, page ranges, filtering downloads, prompt transport, timeouts, slash commands, model/effort arguments and Markdown replies from all three CLI formats. The app was built on Apple silicon with Swift 6.3 in Swift 5 language mode. Older CLI versions may lack required flags.
 
 ## License
 

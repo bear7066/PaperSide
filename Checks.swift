@@ -119,3 +119,69 @@ try check(menu("/pages 2-4").first?.action == .scope(.pages, "2-4"))
 try check(menu("/quote this line").first?.action == .scope(.excerpt, "this line"))
 try check(menu("/open ~/not-a-pdf.txt").isEmpty)
 print("PASS: slash menu, service, custom model, effort and scope")
+
+// All three CLI formats feed the same renderer. Keep the source for Copy and history.
+let markdown = """
+  ## Evidence
+  **Strong** and *weak* in `score` [PDF p.3]
+  \u{7D50}\u{679C} [paper](https://example.org/)
+
+  - Result
+    1. Nested
+
+  > A quote
+
+  ---
+
+  | Name | Value | Unit |
+  | :--- | ---: | :--- |
+  | **Test** | | ms |
+
+  ```swift
+  print("**literal**")
+  ```
+  """
+for provider in Provider.allCases {
+  let wire =
+    provider == .agy
+    ? String(
+      decoding: try JSONSerialization.data(withJSONObject: [
+        "event": "result", "result": ["response": markdown],
+      ]), as: UTF8.self) : markdown
+  let turn = Turn(
+    question: "Why?", answer: try provider.parse(wire), model: provider.rawValue, scope: "1-3")
+  let blocks = ChatMarkdown(turn.answer).blocks
+  try check(blocks.count == 8)
+  guard case .text(let title, heading: 2) = blocks[0].content,
+    case .text(let prose, heading: nil) = blocks[1].content,
+    case .rule = blocks[5].content,
+    case .table(let table) = blocks[6].content,
+    case .code(let code, language: "swift") = blocks[7].content
+  else { fatalError("Unexpected Markdown structure for \(provider.rawValue)") }
+  try check(String(title.characters) == "Evidence")
+  try check(
+    String(prose.characters) == "Strong and weak in score [PDF p.3]\n\u{7D50}\u{679C} paper")
+  try check(prose.runs.contains { $0.inlinePresentationIntent == .stronglyEmphasized })
+  try check(prose.runs.contains { $0.inlinePresentationIntent == .emphasized })
+  try check(prose.runs.contains { $0.inlinePresentationIntent == .code })
+  try check(prose.runs.contains { $0.link?.absoluteString == "https://example.org/" })
+  try check(blocks[2].marker == "•" && blocks[3].marker == "1." && blocks[3].depth == 2)
+  try check(blocks[4].quoted)
+  try check(
+    table.rows.count == 2 && table.columns.count == 3 && table.columns[1].alignment == .right)
+  try check(table.rows[1][1].characters.isEmpty && String(table.rows[1][2].characters) == "ms")
+  try check(code == #"print("**literal**")"#)
+  try check(
+    turn.answer == markdown && questionPrompt("How?", text: "", history: [turn]).contains(markdown))
+  print("PASS: \(provider.rawValue) Markdown, citations, nested lists, tables, code and history")
+}
+let plain = "A + B = C\n\nSecond line  [PDF p.4]"
+guard case .text(let literal, heading: nil) = ChatMarkdown(plain).blocks.first?.content
+else { fatalError("Expected plain text") }
+try check(String(literal.characters) == plain)
+let links = "[file](file:///tmp/example) [app](custom:foo) ![alt](https://example.org/image.png)"
+guard case .text(let safe, _) = ChatMarkdown(links).blocks.first?.content
+else { fatalError("Expected inert links") }
+try check(safe.runs.allSatisfy { $0.link == nil && $0.imageURL == nil })
+try check(String(safe.characters) == "file app alt")
+print("PASS: plain text, local links and remote image handling")
